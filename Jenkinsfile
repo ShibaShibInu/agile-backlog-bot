@@ -11,4 +11,4 @@ pipeline {
             if (isUnix()) { sh '.venv/bin/python -m unittest discover -s tests -t . -v' }
             else { bat '.venv\\Scripts\\python -m unittest discover -s tests -t . -v' } } } }
     }
-**}**
+}
