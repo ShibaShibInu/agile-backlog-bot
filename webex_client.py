@@ -83,5 +83,5 @@ def post_message(text):
         raise WebexError(f"Webex returned HTTP {response.status_code}")
     try:
         return response.json()["id"]
-    except (ValueError, KeyError):
+    except (ValueError, KeyError, TypeError):
         raise WebexError("Webex returned an unexpected reply") from None
