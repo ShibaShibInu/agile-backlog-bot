@@ -11,6 +11,7 @@
 #   powershell -ExecutionPolicy Bypass -File .\setup_scheduler.ps1 -Remove
 #
 # The task runs only while the user is signed in to Windows.
+# If the computer was off at the scheduled time, the run starts when it is next on.
 
 param(
     [string]$Time = "09:00",
@@ -47,8 +48,9 @@ if ($LASTEXITCODE -ne 0) {
 $argument = "`"$script`" --no-color standup --yes"
 $action = New-ScheduledTaskAction -Execute $python -Argument $argument -WorkingDirectory $repo
 $trigger = New-ScheduledTaskTrigger -Daily -At $Time
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
 
-Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger `
+Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings `
     -Description "Daily stand-up reminder from the Agile Team Backlog Bot" -Force -ErrorAction Stop | Out-Null
 
 Write-Host "Task '$TaskName' will run every day at $Time."
