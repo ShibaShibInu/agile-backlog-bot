@@ -27,9 +27,12 @@ def _get(path, settings, fields):
     if response.status_code != 200:
         raise TrelloError(f"Trello returned HTTP {response.status_code}")
     try:
-        return response.json()
+        data = response.json()
     except ValueError:
         raise TrelloError("Trello returned invalid JSON") from None
+    if not isinstance(data, list):
+        raise TrelloError("Trello returned an unexpected reply")
+    return data
 
 
 def _is_overdue(due, due_complete):
