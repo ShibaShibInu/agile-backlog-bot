@@ -1,5 +1,6 @@
 import os
 import unittest
+from datetime import datetime, timezone
 from unittest.mock import patch
 
 import requests
@@ -21,6 +22,27 @@ class TestFormatting(unittest.TestCase):
 
     def test_standup_with_empty_backlog_does_not_crash(self):
         self.assertIsInstance(format_standup([]), str)
+
+    def test_standup_shows_sprint_progress(self):
+        text = format_standup(BACKLOG)
+        self.assertIn("1/4 cards done (25%)", text)
+
+    def test_standup_counts_completed_cards_per_member(self):
+        text = format_standup(BACKLOG)
+        self.assertIn("**Cris Laguardia**: 1 done", text)
+        self.assertIn("**Justin Corpuz**: 0 done", text)
+
+    def test_standup_flags_cards_due_soon(self):
+        now = datetime(2026, 12, 11, tzinfo=timezone.utc)
+        card = dict(BACKLOG[1], due="2026-12-12T08:00:00.000Z")
+        text = format_standup([card], now=now)
+        self.assertIn("Due soon: Write tests", text)
+
+    def test_done_cards_are_not_flagged_as_overdue(self):
+        card = dict(BACKLOG[2], overdue=True)
+        text = format_standup([card])
+        self.assertNotIn("Overdue: Set up repo", text)
+        self.assertIn("1/1 cards done (100%)", text)
 
     def test_task_update_shows_not_available_for_missing_values(self):
         text = format_task_update(BACKLOG[3])
